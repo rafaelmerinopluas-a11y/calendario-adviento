@@ -144,8 +144,11 @@
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           Reiniciar Progreso
         </button>
-        <button id="btn-reset-vault-app" class="btn-banner-action btn-banner-gold" type="button" title="Volver a probar la pantalla de App y el Candado de Engranajes">
-          🔐 Reiniciar Candado y App
+        <button id="btn-test-notif" class="btn-banner-action btn-banner-gold" type="button" title="Probar notificación de prueba">
+          🔔 Probar notificación
+        </button>
+        <button id="btn-reset-vault-app" class="btn-banner-action" type="button" title="Volver a probar la instalación, avisos y candado">
+          🔄 Reiniciar pasos iniciales
         </button>
         <a id="btn-exit-preview" href="index.html" class="btn-banner-secondary">
           Salir
@@ -158,32 +161,43 @@
   <section id="pwa-install-overlay" class="welcome-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="pwa-title">
     <div class="welcome-card pwa-card">
       <div class="welcome-ornament" aria-hidden="true">🎄✨📲</div>
-      <h2 class="welcome-title" id="pwa-title">Guarda Tu Calendario en Tu Celular</h2>
+      <h2 class="welcome-title" id="pwa-title">Instala Nuestra App</h2>
       <p class="welcome-desc">
-        Instalar esta pequeña app antes de empezar guarda todo tu progreso, tus cartas favoritas y tu <strong>Banco de 50 Besos</strong> directamente en tu teléfono, además de funcionar incluso sin conexión.
+        Instala nuestra app en tu celular para guardar todo tu progreso y sorpresas directamente en tu pantalla de inicio, además de acceder rápidamente cada día.
       </p>
-
-      <div id="ios-install-instructions" class="ios-instructions hidden">
-        <p class="ios-title">📱 Cómo instalar en iPhone / Safari:</p>
-        <ol class="ios-steps">
-          <li>Toca el ícono de <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra inferior.</li>
-          <li>Desliza y selecciona <strong>“Agregar a pantalla de inicio”</strong>.</li>
-          <li>Toca <strong>“Agregar”</strong> arriba a la derecha y ábrela desde tu inicio.</li>
-        </ol>
-      </div>
 
       <div class="welcome-actions">
         <button id="btn-pwa-install" class="btn-welcome-primary" type="button">
           📲 Instalar App ahora
         </button>
         <button id="btn-pwa-continue" class="btn-welcome-link" type="button">
-          Continuar en la página web →
+          Continuar en el navegador →
         </button>
       </div>
     </div>
   </section>
 
-  <!-- PASO 2 DE BIENVENIDA: Bóveda / Candado de Engranajes (10 / 07 / 2026) -->
+  <!-- PASO 2 DE BIENVENIDA: Activar Notificaciones -->
+  <section id="notif-overlay" class="welcome-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="notif-title">
+    <div class="welcome-card notif-card">
+      <div class="welcome-ornament" aria-hidden="true">🔔✨🎄</div>
+      <h2 class="welcome-title" id="notif-title">Activa las Notificaciones</h2>
+      <p class="welcome-desc">
+        Activa las notificaciones para avisarte apenas se desbloquee una nueva sorpresa cada día.
+      </p>
+
+      <div class="welcome-actions">
+        <button id="btn-notif-activate" class="btn-welcome-primary" type="button">
+          🔔 Activar notificaciones
+        </button>
+        <button id="btn-notif-skip" class="btn-welcome-link" type="button">
+          Continuar sin avisos →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 3 DE BIENVENIDA: Bóveda / Candado de Engranajes (10 / 07 / 2026) -->
   <section id="vault-overlay" class="welcome-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="vault-title">
     <div class="welcome-card vault-card" id="vault-card">
       <div class="vault-emblem" aria-hidden="true">🔐✨</div>
@@ -264,6 +278,8 @@
       </div>
 
       <div class="header-titles">
+        <div id="bethlehem-star" class="bethlehem-star" aria-hidden="true">⭐</div>
+        <div id="christmas-ribbon" class="christmas-ribbon" aria-hidden="true">🎀 ¡FELIZ NAVIDAD MI AMOR! 🎀</div>
         <div class="header-top-controls">
           <span class="header-eyebrow">Edición Mágica • Diciembre 2026</span>
           <button id="btn-enable-notifications" class="btn-notify-compact" type="button" title="Recibir aviso cuando se habilite un nuevo día">
@@ -353,6 +369,16 @@
           Cerrar y Volver al Tablero
         </button>
       </footer>
+    </div>
+  </div>
+
+  <!-- Modal Visor Ampliado de Fotos (Día 15) -->
+  <div id="photo-lightbox" class="photo-lightbox hidden" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <div class="lightbox-overlay-bg" id="lightbox-overlay-bg"></div>
+    <div class="lightbox-dialog">
+      <button id="lightbox-close-btn" class="lightbox-close-btn" type="button" aria-label="Cerrar vista">&times;</button>
+      <div id="lightbox-img-slot" class="lightbox-img-slot"></div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
     </div>
   </div>
 

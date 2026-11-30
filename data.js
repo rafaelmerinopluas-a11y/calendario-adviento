@@ -3,9 +3,10 @@
  * Constantes editables al inicio y datos estructurados para los 24 módulos interactivos.
  */
 
-const WHATSAPP_NUMBER = "593999999999"; // Editable: número con código de país sin '+'
+const WHATSAPP_NUMBER = "593995958431"; // Editable: tu número con código de país sin '+'
 const START_RELATIONSHIP_DATE = "2026-07-10T00:00:00-05:00";
-const DAY2_YOUTUBE_ID = "REEMPLAZAR_ID_ANTIDOTO"; // ID de YouTube de "Antídoto - Alex Ponce"
+const DAY2_YOUTUBE_ID = "UIaTLEt7AhI"; // Antídoto - Alex Ponce
+const DAY19_YOUTUBE_ID = "4inSrb62DEs"; // Video saludo Día 19 (Oculto en YouTube)
 
 const ADVENT_DATA = [
   {
@@ -18,7 +19,7 @@ const ADVENT_DATA = [
     content: {
       headline: "Bienvenida a Nuestros 24 Días",
       salutation: "Para mi persona favorita:",
-      body: "[PEGAR CARTA DE BIENVENIDA DÍA 1 AQUÍ]",
+      body: `Estuvo muy buena la idea empezar diciembre dándote algo distinto. Este calendario está hecho con amor y pensando en cada detalle que nos identifica.\n\nDesde hoy hasta el 24 de diciembre se irá desbloqueando una sorpresa cada día: hay recuerdos nuestros, música, retos, vales para cuando nos veamos y algunas cosas escondidas que fui armando poco a poco para sacarte una sonrisa incluso en los días en que estemos ocupados.\n\nNo hace falta que corras: ábrelo día a día, a tu ritmo, y recuerda siempre lo mucho que te amo. ¡Bienvenida a nuestros 24 días, mi Nao!`,
       signature: "Con todo mi amor ❤️"
     }
   },
@@ -47,7 +48,7 @@ const ADVENT_DATA = [
     content: {
       voucherTitle: "Comodín de tener la razón automáticamente (Válido por 1 uso)",
       voucherDesc: "Presenta este vale en cualquier debate o discusión y automáticamente ganarás sin derecho a réplica.",
-      whatsappMessage: "¡Hola amor! Hoy quiero canjear mi Vale del Día 3: Comodín de tener la razón automáticamente 😌✨"
+      whatsappMessage: "¡Hola mi ale! Hoy quiero canjear mi Vale del Día 3: Comodín de tener la razón automáticamente 😌✨"
     }
   },
   {
@@ -189,15 +190,15 @@ const ADVENT_DATA = [
     content: {
       subtitle: "Toca cada pin en el mapa para leer nuestro recuerdo:",
       locations: [
-        { name: "Malecón 2000", coords: [-2.1962, -79.8805], emoji: "🌊", text: "[Frase Malecón 2000]" },
-        { name: "San Marino", coords: [-2.1687, -79.8984], emoji: "🛍️", text: "[Frase San Marino]" },
-        { name: "Riocentro Norte", coords: [-2.1325, -79.8992], emoji: "🍦", text: "[Frase Riocentro Norte]" },
-        { name: "City Mall", coords: [-2.1408, -79.9089], emoji: "🚌", text: "[Frase City Mall]" },
-        { name: "ESPOL (Campus Gustavo Galindo)", coords: [-2.1455, -79.9652], emoji: "🎓", text: "[Frase ESPOL]" },
-        { name: "Parque Samanes", coords: [-2.1042, -79.9035], emoji: "🌳", text: "[Frase Parque Samanes]" },
-        { name: "Supercines Orellana", coords: [-2.1558, -79.8980], emoji: "🎬", text: "[Frase Supercines Orellana]" },
-        { name: "Casa de tu tío", coords: [-2.129784, -79.903692], emoji: "🏡", text: "[Frase Casa de tu tío]" },
-        { name: "Mall del Norte", coords: [-2.1252, -79.9056], emoji: "✨", text: "[Frase Mall del Norte]" }
+        { name: "Malecón 2000", coords: [-2.1962, -79.8805], emoji: "🌊", text: "Bonito paseo, que hasta tu mamá se enteró" },
+        { name: "San Marino", coords: [-2.1687, -79.8984], emoji: "🛍️", text: "Hay que ir por otro oak confirma🫥" },
+        { name: "Riocentro Norte", coords: [-2.1325, -79.8992], emoji: "🍦", text: "Sin palabras🫣" },
+        { name: "City Mall", coords: [-2.1408, -79.9089], emoji: "🚌", text: "Nuestro point de reunion más cercano de los dos" },
+        { name: "ESPOL (Campus Gustavo Galindo)", coords: [-2.1455, -79.9652], emoji: "🎓", text: "Nuestro nido de amor" },
+        { name: "Parque Samanes", coords: [-2.1042, -79.9035], emoji: "🌳", text: "Mi mentora en andar en bicicleta" },
+        { name: "Supercines Orellana", coords: [-2.1558, -79.8980], emoji: "🎬", text: "Rica estuvo la pizza😋" },
+        { name: "Casa de tu tío", coords: [-2.129784, -79.903692], emoji: "🏡", text: "Fue complicado buscar esta ubicación" },
+        { name: "Mall del Norte", coords: [-2.1252, -79.9056], emoji: "✨", text: "Linda te veias probandote la camisa😘" }
       ]
     }
   },
@@ -212,7 +213,7 @@ const ADVENT_DATA = [
     content: {
       voucherTitle: "Vale por un Smart Roll (canjeable cuando quieras)",
       voucherDesc: "Válido por un delicioso Smart Roll en el momento que más se te antoje. ¡Solo avísame y vamos por él!",
-      whatsappMessage: "¡Hola amor! Quiero canjear mi Vale del Día 9: ¡Un Smart Roll! 🍣😋"
+      whatsappMessage: "¡Hola mi ale! Quiero canjear mi Vale del Día 9: ¡Un Smart Roll! 🍣😋"
     }
   },
   {
@@ -220,12 +221,24 @@ const ADVENT_DATA = [
     type: "anniversary",
     isMilestone: false,
     category: "Aniversario",
-    title: "Certificado de Nuestro Tiempo",
-    previewQuote: "Contando cada segundo desde el 10 de julio de 2026...",
+    title: "Certificado Oficial de Noviazgo",
+    previewQuote: "Inmortalizando nuestro 10 de julio de 2026...",
     content: {
       img: "assets/dia10_chat.jpg",
-      title: "Certificado Oficial de Nuestro Amor",
-      subtitle: "Tiempo transcurrido desde el 10 de Julio de 2026"
+      certHeader: "CERTIFICADO OFICIAL DE NOVIAZGO",
+      certSubheader: "República del Amor • Campus ESPOL, Guayaquil",
+      person1: "Alejandro Rafael Merino Pluas",
+      person2: "Naomi Gabriela Porras Gomez",
+      dateLabel: "10 de Julio de 2026",
+      locationLabel: "ESPOL • Entre la Facultad de FCV y Conduespol",
+      story: "Por medio del presente documento queda oficialmente inmortalizado que el 10 de julio de 2026, en el campus de la ESPOL (entre la facultad de FCV y Conduespol), durante una tarde planeada para pintar cuadros juntos, lo que parecía una pintura normal resultó ser una propuesta sorpresa de noviazgo aceptada con el corazón.",
+      clauses: [
+        "Derecho mutuo a saber cómo está el otro en todo momento.",
+        "Compromiso absoluto de no ocultarnos nada.",
+        "Estar siempre presentes y apoyarnos en los momentos difíciles.",
+        "Derecho libre a besar cada vez que uno de los dos quiera.",
+        "Derecho a ser atrevidos, siempre con autorización de la otra persona."
+      ]
     }
   },
   {
@@ -245,7 +258,8 @@ const ADVENT_DATA = [
         {
           frontTitle: "Detalle tuyo",
           frontIcon: "🏮",
-          text: "La lámpara de Hollow Knight: en el momento que me lo diste no sabía qué decirte porque estaba muy bonita, no tenía palabras por ese esfuerzo que hiciste, pero que sepas que te quedó muy bonitooooooooo y la tengo en una mesita donde también están nuestros cuadros."
+          text: "La lámpara de Hollow Knight: en el momento que me lo diste no sabía qué decirte porque estaba muy bonita, no tenía palabras por ese esfuerzo que hiciste, pero que sepas que te quedó muy bonitooooooooo y la tengo en una mesita donde también están nuestros cuadros.",
+          img: "assets/dia11_detalle.jpg"
         },
         {
           frontTitle: "Recuerdo chistoso",
@@ -285,7 +299,7 @@ const ADVENT_DATA = [
           section: "SECCIÓN DEPORTES — CRÓNICA DESDE LA CANCHA",
           headline: "DEBUT CON GARRA EN LA ESPOL: APLAUDEN SU GRAN ACTUACIÓN EN SU PRIMER TORNEO OFICIAL DE TENIS",
           img: "assets/dia12_foto2.jpg",
-          body: "Guayaquil. En una jornada marcada por la emoción de su estreno competitivo, la tenista dejó una gran impresión en el campeonato disputado en las canchas de la ESPOL. Aunque el marcador no jugó a su favor en esta ocasión, los cronistas presentes destacan su entrega, buenos golpes y temple para sobreponerse a los nervios naturales de jugar su primer partido oficial. Desde el borde de la cancha, su hincha número uno —presente durante todo el encuentro— emitió un veredicto unánime: jugó a un nivel altísimo y este debut es apenas el calentamiento para todas las victorias que vienen en camino."
+          body: "Guayaquil. En una jornada marcada por la emoción de su estreno competitivo, la tenista dejó una gran impresión en el campeonato disputado en las canchas de la ESPOL. Aunque el marcador no jugó a su favor en esta ocasión, los cronistas presentes destacan su entrega, buenos golpes y temple para sobreponerse a los nervios naturales de jugar su primer partido oficial. Desde el borde de la cancha, su hincha número uno —presente durante todo el encuentro— emitió un veredicto unánime: jugó a un nivel altísimo y este debut es apenas el calentamiento para todas las victorias en camino."
         },
         {
           tabLabel: "Pág. 3 • Tech",
@@ -320,7 +334,7 @@ const ADVENT_DATA = [
       img: "assets/dia13_mapa_estelar.png",
       dateText: "10 de Julio, 2026",
       coordsText: "2°11'S 79°53'W • Guayaquil, Ecuador",
-      dedication: "[EDITAR DEDICATORIA DEL MAPA ESTELAR AQUÍ: Bajo este mismo cielo empezó nuestra historia y desde entonces cada noche brilla más bonito contigo.]"
+      dedication: "Bajo este mismo cielo empezó nuestra historia y desde entonces cada noche brilla más bonito contigo."
     }
   },
   {
@@ -334,23 +348,26 @@ const ADVENT_DATA = [
     content: {
       voucherTitle: "Vale ilimitado por una NOCHE DE JUGAR VIDEOJUEGOS juntos",
       voucherDesc: "Válido las veces que quieras: elegimos nuestro juego favorito, preparamos algo rico para picar y jugamos hasta cansarnos.",
-      whatsappMessage: "¡Hola amor! Hoy quiero usar mi Vale Ilimitado del Día 14: ¡Noche de Videojuegos juntos! 🎮❤️"
+      whatsappMessage: "¡Hola mi ale! Hoy quiero usar mi Vale Ilimitado del Día 14: ¡Noche de Videojuegos juntos! 🎮❤️"
     }
   },
   {
     day: 15,
     type: "collage",
     isMilestone: false,
-    category: "Mini-Collage",
-    title: "Instantes Juntos",
-    previewQuote: "Tres fotografías llenas de nosotros...",
+    category: "Galería de Recuerdos",
+    title: "6 Instantes Juntos",
+    previewQuote: "Seis fotografías llenas de risas y momentos...",
     content: {
       images: [
         { src: "assets/dia15_1.jpg", caption: "Momento 1" },
         { src: "assets/dia15_2.jpg", caption: "Momento 2" },
-        { src: "assets/dia15_3.jpg", caption: "Momento 3" }
+        { src: "assets/dia15_3.jpg", caption: "Momento 3" },
+        { src: "assets/dia15_4.jpg", caption: "Momento 4" },
+        { src: "assets/dia15_5.jpg", caption: "Momento 5" },
+        { src: "assets/dia15_6.jpg", caption: "Momento 6" }
       ],
-      body: "[EDITAR TEXTO DEL COLLAGE AQUÍ: Tres pedacitos de nuestra historia que guardo con todo el corazón.]"
+      body: "Al parecer tenemos un patron cuando nos tomamos fotos. Toca cualquier foto para verla en grande ❤️"
     }
   },
   {
@@ -390,14 +407,14 @@ const ADVENT_DATA = [
     isMilestone: true,
     category: "Sorpresa Mayor ⭐",
     title: "⭐ Pase VIP: Cita Especial",
-    previewQuote: "Una invitación dorada al atardecer...",
+    previewQuote: "Una invitación dorada",
     content: {
-      eventName: "Cita Económica al Atardecer",
-      lugar: "[LUGAR POR DEFINIR]",
+      eventName: "Cita para Desextrañarnos",
+      lugar: "Iniciará en CityMall",
       fecha: "18 de Diciembre, 2026",
-      hora: "[HORA POR DEFINIR]",
-      nota: "Solo trae ganas de pasarla bonito",
-      whatsappMessage: "¡Hola amor! Confirmo mi asistencia a nuestra Cita Económica al Atardecer del 18 de Diciembre 🌅✨"
+      hora: "A partir de las 12 del mediodía, está abierto a cualquier cambio",
+      nota: "Solo trae ganas de pasarla bonito, y de besarme. No olvides que si tienes vales puedes canjearlos.",
+      whatsappMessage: "¡Hola amor! Confirmo mi asistencia a nuestra Cita del 18 de Diciembre 🌅✨"
     }
   },
   {
@@ -408,7 +425,7 @@ const ADVENT_DATA = [
     title: "Un Video Para Ti",
     previewQuote: "Dale play y sube el volumen...",
     content: {
-      videoSrc: "assets/dia19.mp4",
+      youtubeId: DAY19_YOUTUBE_ID,
       dedication: "Un pequeño video guardado especialmente para ti en este diciembre. ❤️"
     }
   },
@@ -479,7 +496,7 @@ const ADVENT_DATA = [
     content: {
       headline: "Gran Final: Carta de Nochebuena",
       salutation: "Mi amada Nao,",
-      body: "[PEGAR TEXTO DE NAVIDAD DÍA 24 AQUÍ]",
+      body: `Llegamos al día 24 y, si miro hacia atrás, todo lo que vivimos este 2026 parece increíble. Quién diría que aquella chica seria que vi por primera vez en el pre de la ESPOL terminaría convirtiéndose en mi persona favorita, en mi compañera de risas, de partidos, de salidas improvisadas y en la dueña de mi corazón.\n\nDesde aquella tarde del 10 de julio pintando cuadros sin que sospecharas nada, hasta cada abrazo, cada mirada y cada momento compartido en estos meses, has hecho que mi año sea infinitamente más bonito. Admiro tu disciplina, tu ternura y esa forma tan tuya de hacerme sentir en paz cuando estamos juntos.\n\nGracias por perdonar mis errores, por quedarte, por dejarme quererte y por ser exactamente como eres. Que esta Nochebuena esté llena de alegría para ti y tu familia. Este calendario termina hoy, pero nuestra historia apenas empieza a escribir sus mejores capítulos para el 2027.TE AMO❤️`,
       signature: "Feliz Navidad 2026 • Por muchos diciembres más juntos ❤️🎄"
     }
   }
@@ -490,5 +507,6 @@ window.ADVENT_DATA = ADVENT_DATA;
 window.ADVENT_CONFIG = {
   WHATSAPP_NUMBER,
   START_RELATIONSHIP_DATE,
-  DAY2_YOUTUBE_ID
+  DAY2_YOUTUBE_ID,
+  DAY19_YOUTUBE_ID
 };

@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * 24 DÍAS CONTIGO - CALENDARIO DE ADVIENTO 2026 (VERSIÓN COMPLETA)
+ * 24 DÍAS CONTIGO - CALENDARIO DE ADVIENTO 2026 (VERSIÓN FINAL)
  * app.js - Lógica integral en Vanilla JavaScript
  * ==========================================================================
  */
@@ -12,6 +12,7 @@
   const STORAGE_KEYS = {
     OPENED_DAYS: 'adviento_2026_abiertos',
     PWA_DISMISSED: 'pwa_prompt_dismissed',
+    NOTIF_STEP_DONE: 'notif_step_done',
     CALENDAR_UNLOCKED: 'calendar_unlocked',
     LAST_ENABLED_DAY: 'ultimoDiaHabilitado',
     USED_VOUCHERS: 'adviento_2026_vouchers_usados',
@@ -35,8 +36,11 @@
     progressPercentage: document.getElementById('progress-percentage'),
     progressFill: document.getElementById('progress-fill'),
     progressBar: document.getElementById('progress-bar-container'),
+    bethlehemStar: document.getElementById('bethlehem-star'),
+    christmasRibbon: document.getElementById('christmas-ribbon'),
     previewBanner: document.getElementById('preview-banner'),
     btnResetStorage: document.getElementById('btn-reset-storage'),
+    btnTestNotif: document.getElementById('btn-test-notif'),
     btnResetVaultApp: document.getElementById('btn-reset-vault-app'),
     btnEnableNotifications: document.getElementById('btn-enable-notifications'),
     newDayBanner: document.getElementById('new-day-banner'),
@@ -48,8 +52,11 @@
     pwaOverlay: document.getElementById('pwa-install-overlay'),
     btnPwaInstall: document.getElementById('btn-pwa-install'),
     btnPwaContinue: document.getElementById('btn-pwa-continue'),
-    iosInstructions: document.getElementById('ios-install-instructions'),
-    // Bienvenida Paso 2: Bóveda
+    // Bienvenida Paso 2: Notificaciones
+    notifOverlay: document.getElementById('notif-overlay'),
+    btnNotifActivate: document.getElementById('btn-notif-activate'),
+    btnNotifSkip: document.getElementById('btn-notif-skip'),
+    // Bienvenida Paso 3: Bóveda
     vaultOverlay: document.getElementById('vault-overlay'),
     vaultCard: document.getElementById('vault-card'),
     gearDay: document.getElementById('gear-day'),
@@ -60,7 +67,7 @@
     gearYearVal: document.getElementById('gear-year-val'),
     vaultFeedback: document.getElementById('vault-feedback'),
     btnVaultUnlock: document.getElementById('btn-vault-unlock'),
-    // Modal
+    // Modal principal
     modal: document.getElementById('advent-modal'),
     modalCard: document.getElementById('modal-card'),
     modalCloseBtn: document.getElementById('modal-close-btn'),
@@ -70,6 +77,12 @@
     modalTitle: document.getElementById('modal-title'),
     modalDynamicContent: document.getElementById('modal-dynamic-content'),
     modalStatusText: document.getElementById('modal-status-text'),
+    // Lightbox Día 15
+    photoLightbox: document.getElementById('photo-lightbox'),
+    lightboxOverlayBg: document.getElementById('lightbox-overlay-bg'),
+    lightboxCloseBtn: document.getElementById('lightbox-close-btn'),
+    lightboxImgSlot: document.getElementById('lightbox-img-slot'),
+    lightboxCaption: document.getElementById('lightbox-caption'),
     // Toast y Footer
     toast: document.getElementById('toast'),
     toastIcon: document.getElementById('toast-icon'),
@@ -136,7 +149,6 @@
     muted: store.get(STORAGE_KEYS.AUDIO_MUTED) === 'true',
     pausedByMedia: false,
 
-    // Melodía navideña suave (Jingle Bells / Caja de Música)
     melody: [
       { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.56 },
       { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 659.25, d: 0.56 },
@@ -198,9 +210,7 @@
     },
 
     stopBgMusic() {
-      if (this.bgAudio) {
-        this.bgAudio.pause();
-      }
+      if (this.bgAudio) this.bgAudio.pause();
       if (this.synthTimer) {
         clearTimeout(this.synthTimer);
         this.synthTimer = null;
@@ -346,14 +356,35 @@
     return currentDate.day >= dayNumber;
   }
 
-  // 6. TOAST Y BARRA DE PROGRESO
+  // 6. TOAST, BARRA DE PROGRESO Y DECORACIÓN NAVIDEÑA PROGRESIVA
   function showToast(message, icon = '❄️') {
     if (!dom.toast) return;
     if (toastTimeoutId) clearTimeout(toastTimeoutId);
     dom.toastIcon.textContent = icon;
     dom.toastMessage.textContent = message;
     dom.toast.classList.remove('hidden');
-    toastTimeoutId = setTimeout(() => dom.toast.classList.add('hidden'), 3600);
+    toastTimeoutId = setTimeout(() => dom.toast.classList.add('hidden'), 3800);
+  }
+
+  function updateProgressiveDecor(openedCount) {
+    const levels = ['decor-level-1', 'decor-level-2', 'decor-level-3', 'decor-level-4', 'decor-level-5'];
+    const targets = [document.body, dom.appWrapper].filter(Boolean);
+
+    targets.forEach((el) => {
+      levels.forEach(cls => el.classList.remove(cls));
+      if (openedCount >= 3) el.classList.add('decor-level-1');
+      if (openedCount >= 6) el.classList.add('decor-level-2');
+      if (openedCount >= 12) el.classList.add('decor-level-3');
+      if (openedCount >= 18) el.classList.add('decor-level-4');
+      if (openedCount >= 24) el.classList.add('decor-level-5');
+    });
+
+    if (dom.bethlehemStar) {
+      dom.bethlehemStar.classList.toggle('is-visible', openedCount >= 18);
+    }
+    if (dom.christmasRibbon) {
+      dom.christmasRibbon.classList.toggle('is-visible', openedCount >= 24);
+    }
   }
 
   function updateProgress() {
@@ -365,9 +396,11 @@
     if (dom.progressPercentage) dom.progressPercentage.textContent = `${percentage}%`;
     if (dom.progressFill) dom.progressFill.style.width = `${percentage}%`;
     if (dom.progressBar) dom.progressBar.setAttribute('aria-valuenow', count.toString());
+
+    updateProgressiveDecor(count);
   }
 
-  // 7. FLUJO DE BIENVENIDA EN 2 PASOS (PWA + BÓVEDA DE ENGRANAJES)
+  // 7. FLUJO DE BIENVENIDA EN 3 PASOS (INSTALAR APP -> NOTIFICACIONES -> BÓVEDA)
   const vaultState = { day: 1, month: 1, year: 2025 };
 
   function updateGearDisplay() {
@@ -433,19 +466,30 @@
   function runWelcomeFlow() {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const pwaDismissed = store.get(STORAGE_KEYS.PWA_DISMISSED) === 'true';
+    const notifStepDone = store.get(STORAGE_KEYS.NOTIF_STEP_DONE) === 'true' ||
+      ('Notification' in window && Notification.permission === 'granted');
     const isUnlocked = store.get(STORAGE_KEYS.CALENDAR_UNLOCKED) === 'true';
 
-    // Reset inicial de clases
     if (dom.pwaOverlay) dom.pwaOverlay.classList.add('hidden');
+    if (dom.notifOverlay) dom.notifOverlay.classList.add('hidden');
     if (dom.vaultOverlay) dom.vaultOverlay.classList.add('hidden');
     if (dom.appWrapper) dom.appWrapper.classList.remove('is-blurred');
 
+    // Paso 1: Instalar App
     if (!isStandalone && !pwaDismissed && dom.pwaOverlay) {
       dom.pwaOverlay.classList.remove('hidden');
       if (dom.appWrapper) dom.appWrapper.classList.add('is-blurred');
       return;
     }
 
+    // Paso 2: Activar Notificaciones
+    if (!notifStepDone && dom.notifOverlay) {
+      dom.notifOverlay.classList.remove('hidden');
+      if (dom.appWrapper) dom.appWrapper.classList.add('is-blurred');
+      return;
+    }
+
+    // Paso 3: Bóveda de Engranajes
     if (!isUnlocked && dom.vaultOverlay) {
       updateGearDisplay();
       dom.vaultOverlay.classList.remove('hidden');
@@ -474,6 +518,29 @@
     }
   }
 
+  async function sendNativeNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, {
+            body,
+            icon: 'assets/icon-192.png',
+            badge: 'assets/icon-192.png',
+            vibrate: [180, 90, 180]
+          });
+          return;
+        }
+      }
+    } catch (e) { /* Fallback a constructor directo */ }
+
+    try {
+      new Notification(title, { body, icon: 'assets/icon-192.png' });
+    } catch (e) { /* noop */ }
+  }
+
   function checkNewDayUnlocked() {
     const currentDate = getGuayaquilDate();
     let maxEnabledDay = 0;
@@ -488,21 +555,15 @@
     if (maxEnabledDay > lastEnabled && maxEnabledDay >= 1) {
       store.set(STORAGE_KEYS.LAST_ENABLED_DAY, maxEnabledDay.toString());
 
-      // Mostrar banner festivo en pantalla
       if (dom.newDayBanner && dom.newDayBannerText) {
         dom.newDayBannerText.textContent = `🎁 ¡Nueva sorpresa desbloqueada! El Día ${maxEnabledDay} ya está listo.`;
         dom.newDayBanner.classList.remove('hidden');
       }
 
-      // Lanzar notificación nativa si hay permiso
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('¡Nueva sorpresa desbloqueada! 🎁', {
-            body: `El Día ${maxEnabledDay} de diciembre ya está disponible en tu Calendario de Adviento.`,
-            icon: 'assets/icon-192.png'
-          });
-        } catch (e) { /* En algunos móviles SW maneja notificaciones */ }
-      }
+      sendNativeNotification(
+        '¡Nueva sorpresa desbloqueada! 🎁',
+        `El Día ${maxEnabledDay} de diciembre ya está disponible en tu Calendario de Adviento.`
+      );
 
       renderCalendar();
     }
@@ -521,14 +582,12 @@
     const cy = rect.top + rect.height / 2;
 
     if (dom.explosionLayer) {
-      // Onda radial dorada/blanca
       const wave = document.createElement('div');
       wave.className = 'explosion-wave';
       wave.style.left = `${cx}px`;
       wave.style.top = `${cy}px`;
       dom.explosionLayer.appendChild(wave);
 
-      // 24 partículas/estrellas doradas dinámicas
       const symbols = ['⭐', '✨', '🌟', '💛'];
       for (let i = 0; i < 24; i++) {
         const star = document.createElement('span');
@@ -557,7 +616,7 @@
     }, 850);
   }
 
-  // 10. HELPERS DE RENDERIZADO DE ASSETS CON FALLBACK ELEGANTE
+  // 10. HELPERS DE RENDERIZADO DE ASSETS Y LIGHTBOX
   function createAssetImg(src, alt, className = '', labelFallback = src) {
     const wrapper = document.createElement('div');
     const img = document.createElement('img');
@@ -577,25 +636,20 @@
     return wrapper;
   }
 
-  function createAssetVideo(src) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'vertical-video-wrapper';
-    const video = document.createElement('video');
-    video.src = src;
-    video.controls = true;
-    video.playsInline = true;
+  function openPhotoLightbox(src, captionText) {
+    if (!dom.photoLightbox || !dom.lightboxImgSlot) return;
+    AudioEngine.playPop();
+    dom.lightboxImgSlot.innerHTML = '';
+    const imgEl = createAssetImg(src, captionText, 'lightbox-full-img', src);
+    dom.lightboxImgSlot.appendChild(imgEl);
+    if (dom.lightboxCaption) dom.lightboxCaption.textContent = captionText || '';
+    dom.photoLightbox.classList.remove('hidden');
+  }
 
-    video.onerror = function () {
-      wrapper.className = '';
-      wrapper.innerHTML = `
-        <div class="asset-fallback-box">
-          🎬 Video pendiente por añadir en carpeta de recursos:
-          <strong>${src}</strong>
-        </div>
-      `;
-    };
-    wrapper.appendChild(video);
-    return wrapper;
+  function closePhotoLightbox() {
+    if (!dom.photoLightbox) return;
+    dom.photoLightbox.classList.add('hidden');
+    if (dom.lightboxImgSlot) dom.lightboxImgSlot.innerHTML = '';
   }
 
   function buildWhatsAppLink(text) {
@@ -603,7 +657,166 @@
     return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
   }
 
-  // 11. RENDERIZADORES DE LOS 24 MÓDULOS EN EL MODAL
+  // 11. GENERADOR PNG DEL CERTIFICADO DEL DÍA 10 (CANVAS HTML5)
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let currentY = y;
+
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), x, currentY);
+        line = words[n] + ' ';
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY + lineHeight;
+  }
+
+  function downloadDay10CertificatePNG(c) {
+    AudioEngine.playSpecialChime();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1480;
+    const ctx = canvas.getContext('2d');
+
+    // Fondo pergamino cálido
+    const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1480);
+    bgGrad.addColorStop(0, '#FFFDF7');
+    bgGrad.addColorStop(0.5, '#FAF0DC');
+    bgGrad.addColorStop(1, '#F3E3C3');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 1480);
+
+    // Marcos dobles dorados y rojo vino
+    ctx.strokeStyle = '#8B2635';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(36, 36, 1008, 1408);
+
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(54, 54, 972, 1372);
+
+    ctx.textAlign = 'center';
+
+    // Emblema superior
+    ctx.fillStyle = '#D4AF37';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText('★  ✦  ★', 540, 118);
+
+    // Título principal
+    ctx.fillStyle = '#8B2635';
+    ctx.font = 'bold 46px Georgia, serif';
+    ctx.fillText(c.certHeader, 540, 178);
+
+    ctx.fillStyle = '#78350F';
+    ctx.font = 'italic 22px Georgia, serif';
+    ctx.fillText(c.certSubheader, 540, 218);
+
+    // Línea divisoria
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(180, 244);
+    ctx.lineTo(900, 244);
+    ctx.stroke();
+
+    // Otorgado a
+    ctx.fillStyle = '#4A3B32';
+    ctx.font = '22px Georgia, serif';
+    ctx.fillText('Se confiere el presente certificado de unión a:', 540, 292);
+
+    ctx.fillStyle = '#1E293B';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText(c.person1, 540, 344);
+
+    ctx.fillStyle = '#8B2635';
+    ctx.font = 'italic bold 30px Georgia, serif';
+    ctx.fillText('&', 540, 386);
+
+    ctx.fillStyle = '#1E293B';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText(c.person2, 540, 430);
+
+    // Caja de Fecha y Lugar
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.16)';
+    ctx.fillRect(120, 460, 840, 86);
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(120, 460, 840, 86);
+
+    ctx.fillStyle = '#78350F';
+    ctx.font = 'bold 23px Georgia, serif';
+    ctx.fillText(`📅 ${c.dateLabel}`, 540, 496);
+    ctx.font = '21px Georgia, serif';
+    ctx.fillText(`📍 ${c.locationLabel}`, 540, 530);
+
+    // Relato oficial
+    ctx.fillStyle = '#2C2420';
+    ctx.font = '23px Georgia, serif';
+    let nextY = wrapCanvasText(ctx, c.story, 540, 596, 860, 34);
+
+    // Título de cláusulas
+    nextY += 18;
+    ctx.fillStyle = '#8B2635';
+    ctx.font = 'bold 26px Georgia, serif';
+    ctx.fillText('CLÁUSULAS Y DERECHOS OFICIALES', 540, nextY);
+    nextY += 38;
+
+    // 5 Cláusulas alineadas a la izquierda dentro del margen
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#2C2420';
+    ctx.font = '22px Georgia, serif';
+    c.clauses.forEach((clause, idx) => {
+      nextY = wrapCanvasText(ctx, `${idx + 1}. ${clause}`, 115, nextY, 850, 31);
+      nextY += 8;
+    });
+
+    // Sello lacrado dorado/vino
+    const sealY = Math.max(nextY + 75, 1245);
+    ctx.beginPath();
+    ctx.arc(540, sealY, 54, 0, Math.PI * 2);
+    ctx.fillStyle = '#8B2635';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#D4AF37';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FDE047';
+    ctx.font = 'bold 16px Georgia, serif';
+    ctx.fillText('OFICIAL', 540, sealY - 6);
+    ctx.font = '14px Georgia, serif';
+    ctx.fillText('10/07/2026', 540, sealY + 16);
+
+    // Firmas laterales
+    ctx.strokeStyle = '#5C4B41';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(130, sealY + 25);
+    ctx.lineTo(420, sealY + 25);
+    ctx.moveTo(660, sealY + 25);
+    ctx.lineTo(950, sealY + 25);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4A3B32';
+    ctx.font = 'italic 18px Georgia, serif';
+    ctx.fillText('Alejandro R. Merino P.', 275, sealY + 52);
+    ctx.fillText('Naomi G. Porras G.', 805, sealY + 52);
+
+    const link = document.createElement('a');
+    link.download = 'Certificado_Alejandro_y_Naomi.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('📥 ¡Certificado descargado en tu dispositivo!', '📜');
+  }
+
+  // 12. RENDERIZADORES DE LOS 24 MÓDULOS EN EL MODAL
   function renderModalModule(dayData) {
     const container = dom.modalDynamicContent;
     container.innerHTML = '';
@@ -687,7 +900,11 @@
       case 'photo': {
         const frame = document.createElement('div');
         frame.className = 'polaroid-frame';
-        frame.appendChild(createAssetImg(c.img, c.caption, '', c.img));
+        const imgBox = createAssetImg(c.img, c.caption, '', c.img);
+        const imgEl = imgBox.querySelector('img');
+        if (imgEl) imgEl.style.cssText = 'width:100%;max-height:360px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,0.03);';
+        frame.appendChild(imgBox);
+
         const cap = document.createElement('p');
         cap.className = 'polaroid-caption';
         cap.textContent = c.caption;
@@ -797,29 +1014,74 @@
       }
 
       case 'anniversary': {
-        const cert = document.createElement('div');
-        cert.className = 'anniversary-cert';
+        const wrap = document.createElement('div');
+        wrap.className = 'anniversary-cert';
 
+        // Foto de recuerdo del chat
         const imgBox = createAssetImg(c.img, 'Chat especial', '', c.img);
-        imgBox.style.marginBottom = '10px';
+        imgBox.style.marginBottom = '12px';
         const imgEl = imgBox.querySelector('img');
-        if (imgEl) imgEl.style.cssText = 'width:100%;max-height:200px;object-fit:cover;border-radius:8px;';
-        cert.appendChild(imgBox);
+        if (imgEl) imgEl.style.cssText = 'width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,0.03);';
+        wrap.appendChild(imgBox);
 
-        const titleEl = document.createElement('h4');
-        titleEl.style.cssText = 'font-family:var(--font-heading);color:var(--red-festive);font-size:1.15rem;';
-        titleEl.textContent = c.title;
-        cert.appendChild(titleEl);
-
-        const subEl = document.createElement('p');
-        subEl.style.cssText = 'font-size:0.82rem;color:var(--text-muted-chestnut);';
-        subEl.textContent = c.subtitle;
-        cert.appendChild(subEl);
-
+        // Contador en vivo
         const counterGrid = document.createElement('div');
         counterGrid.className = 'anniversary-counter-grid';
-        cert.appendChild(counterGrid);
-        container.appendChild(cert);
+        counterGrid.style.marginBottom = '14px';
+        wrap.appendChild(counterGrid);
+
+        // Certificado Oficial de Noviazgo en HTML
+        const diploma = document.createElement('div');
+        diploma.style.cssText = `
+          background: linear-gradient(145deg, #FFFDF7, #F9EED7);
+          border: 3px double #8B2635;
+          outline: 2px solid #D4AF37;
+          outline-offset: -7px;
+          border-radius: 12px;
+          padding: 18px 14px;
+          text-align: center;
+          color: #2C2420;
+          box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+          margin-bottom: 12px;
+        `;
+
+        const clausesHtml = c.clauses
+          .map((cl, idx) => `<li style="margin-bottom:5px;"><strong>${idx + 1}.</strong> ${cl}</li>`)
+          .join('');
+
+        diploma.innerHTML = `
+          <div style="color:#D4AF37;font-size:1rem;letter-spacing:4px;margin-bottom:4px;">★ ✦ ★</div>
+          <h4 style="font-family:var(--font-heading);color:#8B2635;font-size:1.15rem;margin:0;letter-spacing:0.5px;">${c.certHeader}</h4>
+          <div style="font-size:0.75rem;color:#78350F;font-style:italic;margin-bottom:10px;">${c.certSubheader}</div>
+          <p style="font-size:0.8rem;margin:0 0 6px;">Se confiere el presente certificado de unión a:</p>
+          <div style="font-family:var(--font-heading);font-weight:700;font-size:0.98rem;color:#1E293B;">${c.person1}</div>
+          <div style="color:#8B2635;font-weight:800;font-size:0.9rem;margin:2px 0;">&amp;</div>
+          <div style="font-family:var(--font-heading);font-weight:700;font-size:0.98rem;color:#1E293B;margin-bottom:10px;">${c.person2}</div>
+          <div style="background:rgba(212,175,55,0.16);border:1px solid #D4AF37;border-radius:8px;padding:7px;font-size:0.78rem;color:#78350F;margin-bottom:10px;">
+            <div><strong>📅 ${c.dateLabel}</strong></div>
+            <div>📍 ${c.locationLabel}</div>
+          </div>
+          <p style="font-size:0.82rem;line-height:1.5;text-align:justify;margin:0 0 10px;">${c.story}</p>
+          <div style="font-family:var(--font-heading);font-weight:700;color:#8B2635;font-size:0.86rem;margin-bottom:6px;">CLÁUSULAS Y DERECHOS OFICIALES</div>
+          <ul style="list-style:none;padding:0;margin:0 0 12px;text-align:left;font-size:0.8rem;line-height:1.45;">
+            ${clausesHtml}
+          </ul>
+          <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#8B2635;border:2px solid #D4AF37;color:#FDE047;font-size:0.62rem;font-weight:800;line-height:1.15;">
+            OFICIAL<br>10/07/26
+          </div>
+        `;
+        wrap.appendChild(diploma);
+
+        // Botón descargar PNG
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'btn-download-wallpaper';
+        dlBtn.style.cssText = 'width:100%;cursor:pointer;border:none;font-size:0.9rem;';
+        dlBtn.textContent = '📥 Descargar Certificado (PNG)';
+        dlBtn.addEventListener('click', () => downloadDay10CertificatePNG(c));
+        wrap.appendChild(dlBtn);
+
+        container.appendChild(wrap);
 
         const startDateStr = (window.ADVENT_CONFIG && window.ADVENT_CONFIG.START_RELATIONSHIP_DATE) || '2026-07-10T00:00:00-05:00';
         const startMs = new Date(startDateStr).getTime();
@@ -869,7 +1131,12 @@
 
           if (cardItem.img) {
             const slot = cardEl.querySelector('.flip-img-slot');
-            slot.appendChild(createAssetImg(cardItem.img, cardItem.frontTitle, 'flip-back-img', cardItem.img));
+            const imgWrap = createAssetImg(cardItem.img, cardItem.frontTitle, 'flip-back-img', cardItem.img);
+            const imgTag = imgWrap.querySelector('img');
+            if (imgTag) {
+              imgTag.style.cssText = 'width:100%;max-height:320px;object-fit:contain;border-radius:8px;margin-top:8px;background:rgba(0,0,0,0.03);';
+            }
+            slot.appendChild(imgWrap);
           }
 
           cardEl.addEventListener('click', () => {
@@ -890,7 +1157,11 @@
       case 'starmap': {
         const poster = document.createElement('div');
         poster.className = 'starmap-poster';
-        poster.appendChild(createAssetImg(c.img, 'Mapa Estelar', '', c.img));
+        const imgWrap = createAssetImg(c.img, 'Mapa Estelar', '', c.img);
+        const imgTag = imgWrap.querySelector('img');
+        if (imgTag) imgTag.style.cssText = 'width:100%;max-height:360px;object-fit:contain;border-radius:8px;';
+        poster.appendChild(imgWrap);
+
         const info = document.createElement('div');
         info.innerHTML = `
           <div class="starmap-coords">${c.dateText} • ${c.coordsText}</div>
@@ -904,8 +1175,17 @@
       case 'collage': {
         const grid = document.createElement('div');
         grid.className = 'collage-grid';
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit, minmax(125px, 1fr));gap:8px;margin-bottom:12px;';
+
         c.images.forEach((imgObj) => {
-          grid.appendChild(createAssetImg(imgObj.src, imgObj.caption, '', imgObj.src));
+          const itemBox = createAssetImg(imgObj.src, imgObj.caption, 'collage-thumb-img', imgObj.src);
+          const imgTag = itemBox.querySelector('img');
+          if (imgTag) {
+            imgTag.style.cssText = 'width:100%;height:145px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid rgba(212,175,55,0.45);transition:transform 0.2s;';
+            imgTag.title = 'Toca para ampliar';
+            imgTag.addEventListener('click', () => openPhotoLightbox(imgObj.src, imgObj.caption));
+          }
+          grid.appendChild(itemBox);
         });
         container.appendChild(grid);
 
@@ -942,11 +1222,18 @@
 
       case 'video': {
         AudioEngine.pauseForMedia();
-        container.appendChild(createAssetVideo(c.videoSrc));
-        const p = document.createElement('p');
-        p.style.cssText = 'text-align:center;font-size:0.9rem;font-style:italic;';
-        p.textContent = c.dedication;
-        container.appendChild(p);
+        container.innerHTML = `
+          <div style="width:100%;max-width:320px;margin:0 auto 12px;aspect-ratio:9 / 16;border-radius:12px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,0.25);background:#000;">
+            <iframe
+              style="width:100%;height:100%;border:0;"
+              src="https://www.youtube.com/embed/${c.youtubeId}?rel=0"
+              title="Video Especial Día 19"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <p style="text-align:center;font-size:0.9rem;font-style:italic;">${c.dedication}</p>
+        `;
         break;
       }
 
@@ -1001,7 +1288,10 @@
       const box = document.createElement('div');
       box.className = 'wallpaper-unlock-box';
       box.innerHTML = `<h4 style="font-family:var(--font-heading);color:#166534;">🎉 ¡Quiz completado! Desbloqueaste tu regalo:</h4>`;
-      box.appendChild(createAssetImg(c.wallpaperImg, 'Nuestro Wallpaper', '', c.wallpaperImg));
+      const wpWrap = createAssetImg(c.wallpaperImg, 'Nuestro Wallpaper', '', c.wallpaperImg);
+      const wpImg = wpWrap.querySelector('img');
+      if (wpImg) wpImg.style.cssText = 'width:100%;max-height:360px;object-fit:contain;border-radius:8px;margin:8px 0;';
+      box.appendChild(wpWrap);
 
       const dl = document.createElement('a');
       dl.href = c.wallpaperImg;
@@ -1139,7 +1429,6 @@
         let selectedIdx = null;
         let imageValid = true;
 
-        // Comprobar si existe la imagen del puzzle
         const tester = new Image();
         tester.onerror = () => {
           imageValid = false;
@@ -1262,7 +1551,12 @@
 
       if (page.img) {
         const slot = pageEl.querySelector('#news-img-slot');
-        slot.appendChild(createAssetImg(page.img, page.headline, 'newspaper-photo', page.img));
+        const imgWrap = createAssetImg(page.img, page.headline, 'newspaper-photo', page.img);
+        const imgTag = imgWrap.querySelector('img');
+        if (imgTag) {
+          imgTag.style.cssText = 'width:100%;max-height:360px;object-fit:contain;border-radius:6px;background:rgba(0,0,0,0.04);margin:8px 0;';
+        }
+        slot.appendChild(imgWrap);
       }
 
       if (page.body) {
@@ -1413,7 +1707,7 @@
     draw();
   }
 
-  // 12. APERTURA Y CIERRE DEL MODAL
+  // 13. APERTURA Y CIERRE DEL MODAL
   function openModal(dayData, isRevisit = false) {
     if (!dom.modal) return;
     lastActiveElement = document.activeElement;
@@ -1448,7 +1742,6 @@
       activeModalCleanup = null;
     }
 
-    // Limpiar iframe/video para detener reproducción al cerrar
     if (dom.modalDynamicContent) {
       dom.modalDynamicContent.innerHTML = '';
     }
@@ -1464,7 +1757,7 @@
     }
   }
 
-  // 13. RENDERIZADO DE LAS 24 CASILLAS EN 3D
+  // 14. RENDERIZADO DE LAS 24 CASILLAS EN 3D
   function renderCalendar() {
     if (!dom.grid) return;
 
@@ -1655,9 +1948,8 @@
     }
   }
 
-  // 14. EVENTOS GENERALES E INICIALIZACIÓN
+  // 15. EVENTOS GENERALES E INICIALIZACIÓN
   function initEvents() {
-    // Primera interacción global para iniciar audio
     const wakeAudio = () => AudioEngine.initFirstInteraction();
     document.addEventListener('pointerdown', wakeAudio, { once: true });
 
@@ -1687,8 +1979,8 @@
             store.set(STORAGE_KEYS.PWA_DISMISSED, 'true');
             runWelcomeFlow();
           }
-        } else if (dom.iosInstructions) {
-          dom.iosInstructions.classList.remove('hidden');
+        } else {
+          showToast('Toca los 3 puntos (⋮) arriba en Chrome y elige "Instalar aplicación".', '📲');
         }
       });
     }
@@ -1702,7 +1994,33 @@
       });
     }
 
-    // Engranajes de Bóveda
+    // Paso 2 Bienvenida: Notificaciones
+    if (dom.btnNotifActivate) {
+      dom.btnNotifActivate.addEventListener('click', async () => {
+        AudioEngine.initFirstInteraction();
+        AudioEngine.playPop();
+        if ('Notification' in window) {
+          const perm = await Notification.requestPermission();
+          updateNotificationBtnUI();
+          if (perm === 'granted') {
+            showToast('¡Notificaciones activadas! Te avisaremos cada nuevo día.', '🔔');
+          }
+        }
+        store.set(STORAGE_KEYS.NOTIF_STEP_DONE, 'true');
+        runWelcomeFlow();
+      });
+    }
+
+    if (dom.btnNotifSkip) {
+      dom.btnNotifSkip.addEventListener('click', () => {
+        AudioEngine.initFirstInteraction();
+        AudioEngine.playPop();
+        store.set(STORAGE_KEYS.NOTIF_STEP_DONE, 'true');
+        runWelcomeFlow();
+      });
+    }
+
+    // Paso 3 Bienvenida: Engranajes de Bóveda
     document.querySelectorAll('.gear-arrow-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         stepGear(btn.dataset.gear, parseInt(btn.dataset.dir, 10));
@@ -1736,7 +2054,7 @@
       });
     }
 
-    // Notificaciones
+    // Botón superior de Notificaciones
     updateNotificationBtnUI();
     if (dom.btnEnableNotifications) {
       dom.btnEnableNotifications.addEventListener('click', async () => {
@@ -1763,7 +2081,7 @@
       });
     }
 
-    // Modal
+    // Modal y Lightbox
     if (dom.modalCloseBtn) dom.modalCloseBtn.addEventListener('click', closeModal);
     if (dom.modalAcceptBtn) dom.modalAcceptBtn.addEventListener('click', closeModal);
     if (dom.modal) {
@@ -1771,13 +2089,21 @@
         if (e.target === dom.modal) closeModal();
       });
     }
+
+    if (dom.lightboxCloseBtn) dom.lightboxCloseBtn.addEventListener('click', closePhotoLightbox);
+    if (dom.lightboxOverlayBg) dom.lightboxOverlayBg.addEventListener('click', closePhotoLightbox);
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && dom.modal && !dom.modal.classList.contains('hidden')) {
-        closeModal();
+      if (e.key === 'Escape') {
+        if (dom.photoLightbox && !dom.photoLightbox.classList.contains('hidden')) {
+          closePhotoLightbox();
+        } else if (dom.modal && !dom.modal.classList.contains('hidden')) {
+          closeModal();
+        }
       }
     });
 
-    // Vista Previa
+    // Controles de Vista Previa (?preview=true)
     if (isPreviewMode && dom.previewBanner) {
       dom.previewBanner.classList.remove('hidden');
 
@@ -1791,7 +2117,36 @@
           store.remove(STORAGE_KEYS.KISS_BANK);
           store.remove(STORAGE_KEYS.WISHBOX_DAY22);
           renderCalendar();
-          showToast('Progreso y módulos reiniciados.', '✨');
+          showToast('Progreso, decoración y módulos reiniciados.', '✨');
+        });
+      }
+
+      if (dom.btnTestNotif) {
+        dom.btnTestNotif.addEventListener('click', async () => {
+          AudioEngine.initFirstInteraction();
+          AudioEngine.playSpecialChime();
+          if (!('Notification' in window)) {
+            showToast('Este navegador no soporta notificaciones nativas.', '🔔');
+            return;
+          }
+          let perm = Notification.permission;
+          if (perm === 'default') {
+            perm = await Notification.requestPermission();
+            updateNotificationBtnUI();
+          }
+          if (perm === 'granted') {
+            await sendNativeNotification(
+              '¡Prueba exitosa! 🎁',
+              'Así te avisaré cada día cuando se desbloquee una nueva sorpresa.'
+            );
+            if (dom.newDayBanner && dom.newDayBannerText) {
+              dom.newDayBannerText.textContent = '🎁 ¡Vista previa de aviso diario activada!';
+              dom.newDayBanner.classList.remove('hidden');
+            }
+            showToast('Notificación enviada a tu dispositivo 🔔', '✅');
+          } else {
+            showToast('Activa el permiso de notificaciones en los ajustes del navegador.', '🔕');
+          }
         });
       }
 
@@ -1799,18 +2154,61 @@
         dom.btnResetVaultApp.addEventListener('click', () => {
           AudioEngine.playPop();
           store.remove(STORAGE_KEYS.PWA_DISMISSED);
+          store.remove(STORAGE_KEYS.NOTIF_STEP_DONE);
           store.remove(STORAGE_KEYS.CALENDAR_UNLOCKED);
           runWelcomeFlow();
-          showToast('Candado y pantalla de App reiniciados.', '🔐');
+          showToast('Pasos iniciales (App, Avisos y Candado) reiniciados.', '🔐');
         });
       }
     }
 
-    // Revisión periódica de nuevo día (cada 30s y al enfocar la ventana)
     setInterval(checkNewDayUnlocked, 30000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) checkNewDayUnlocked();
     });
+
+
+    // Atajo secreto: 5 toques rápidos en "24 Días Contigo" para probar notificaciones
+    const mainTitleEl = document.querySelector('.header-main-title');
+    if (mainTitleEl) {
+      mainTitleEl.style.userSelect = 'none';
+      mainTitleEl.style.webkitUserSelect = 'none';
+      let secretTaps = 0;
+      let tapTimer = null;
+
+      mainTitleEl.addEventListener('click', async () => {
+        secretTaps++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { secretTaps = 0; }, 1500);
+
+        if (secretTaps >= 5) {
+          secretTaps = 0;
+          if (!('Notification' in window)) {
+            showToast('Este navegador no soporta notificaciones nativas.', '🔔');
+            return;
+          }
+          if (Notification.permission === 'default') {
+            await Notification.requestPermission();
+            updateNotificationBtnUI();
+          }
+          if (Notification.permission === 'granted') {
+            await sendNativeNotification(
+              '¡Prueba exitosa en la App! 🎁',
+              'Así te avisaré cada día cuando se desbloquee una nueva sorpresa.'
+            );
+            showToast('Notificación de prueba enviada 🔔', '✅');
+          } else {
+            showToast('Permiso de notificaciones bloqueado en el celular.', '🔕');
+          }
+        }
+      });
+    }
+
+
+
+
+
+
   }
 
   function init() {
