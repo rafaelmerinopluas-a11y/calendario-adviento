@@ -3,7 +3,7 @@
  * Cachea los archivos estáticos principales para carga rápida y soporte offline.
  */
 
-const CACHE_NAME = 'adviento-2026-v1';
+const CACHE_NAME = 'adviento-2026-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
