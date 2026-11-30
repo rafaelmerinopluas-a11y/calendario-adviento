@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Calendario de Adviento 2026 interactivo en 3D con temática navideña, cartas y sorpresas para 24 días mágicos.">
+  <meta name="theme-color" content="#0f2e1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="24 Días Contigo">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <title>24 Días Contigo | Calendario de Adviento 3D 2026</title>
+
+  <!-- Tipografías de Google Fonts: Playfair Display, Plus Jakarta Sans y Libre Baskerville (para el periódico) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet.js para el mapa interactivo del Día 8 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+  <!-- Hoja de estilos principal -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Capa de nieve animada en segundo plano (14 copos ligeros en CSS puro) -->
+  <div class="snow-layer" aria-hidden="true">
+    <div class="snowflake s1">❄</div>
+    <div class="snowflake s2">❅</div>
+    <div class="snowflake s3">❆</div>
+    <div class="snowflake s4">❄</div>
+    <div class="snowflake s5">❅</div>
+    <div class="snowflake s6">❄</div>
+    <div class="snowflake s7">❆</div>
+    <div class="snowflake s8">❅</div>
+    <div class="snowflake s9">❄</div>
+    <div class="snowflake s10">❆</div>
+    <div class="snowflake s11">❄</div>
+    <div class="snowflake s12">❅</div>
+    <div class="snowflake s13">❆</div>
+    <div class="snowflake s14">❄</div>
+  </div>
+
+  <!-- Guirnaldas navideñas decorativas en esquinas superiores (pointer-events: none) -->
+  <div class="garland-corners" aria-hidden="true">
+    <!-- Esquina Superior Izquierda -->
+    <svg class="corner-garland corner-garland-left" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pineDarkL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1E5631"/>
+          <stop offset="100%" stop-color="#0A2414"/>
+        </linearGradient>
+        <linearGradient id="goldStarL" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FEF9C3"/>
+          <stop offset="50%" stop-color="#FDE047"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+        <radialGradient id="warmGlowL" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="1"/>
+          <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M-10,0 Q70,45 140,18 Q195,0 245,10" stroke="#0B2918" stroke-width="18" stroke-linecap="round"/>
+      <path d="M-5,-5 Q55,35 125,14 Q180,-2 238,8" stroke="url(#pineDarkL)" stroke-width="12" stroke-linecap="round" stroke-dasharray="6 4"/>
+      <path d="M0,-10 Q38,58 14,125 Q0,165 10,200" stroke="#082012" stroke-width="16" stroke-linecap="round"/>
+      <path d="M2,-5 Q34,55 12,118 Q-2,155 8,192" stroke="url(#pineDarkL)" stroke-width="10" stroke-linecap="round" stroke-dasharray="5 3"/>
+      <path d="M35,16 L24,36 M55,26 L48,46 M85,26 L82,46 M115,20 L118,38 M155,10 L160,28 M195,6 L202,22" stroke="#184D2C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M16,45 L36,42 M22,72 L40,74 M18,100 L35,105 M12,135 L28,142" stroke="#184D2C" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65" y1="26" x2="65" y2="86" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.8"/>
+      <polygon points="65,82 69,91 79,92 71,98 73,108 65,103 57,108 59,98 51,92 61,91" fill="url(#goldStarL)" stroke="#78350F" stroke-width="0.8"/>
+      <line x1="138" y1="16" x2="138" y2="54" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.8"/>
+      <polygon points="138,50 141,57 149,58 143,63 144,71 138,67 132,71 133,63 127,58 135,57" fill="url(#goldStarL)" stroke="#78350F" stroke-width="0.7"/>
+      <line x1="25" y1="95" x2="25" y2="152" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.75"/>
+      <polygon points="25,148 28,155 36,156 30,161 31,168 25,164 19,168 20,161 14,156 22,155" fill="url(#goldStarL)" stroke="#78350F" stroke-width="0.7"/>
+      <circle cx="38" cy="22" r="10" fill="url(#warmGlowL)" class="garland-light l1"/>
+      <circle cx="38" cy="22" r="3.2" fill="#FEF9C3"/>
+      <circle cx="102" cy="22" r="11" fill="url(#warmGlowL)" class="garland-light l2"/>
+      <circle cx="102" cy="22" r="3.5" fill="#FEF08A"/>
+      <circle cx="182" cy="10" r="9" fill="url(#warmGlowL)" class="garland-light l3"/>
+      <circle cx="182" cy="10" r="3" fill="#FEF9C3"/>
+      <circle cx="18" cy="64" r="10" fill="url(#warmGlowL)" class="garland-light l2"/>
+      <circle cx="18" cy="64" r="3.2" fill="#FEF08A"/>
+      <circle cx="10" cy="126" r="9" fill="url(#warmGlowL)" class="garland-light l1"/>
+      <circle cx="10" cy="126" r="2.8" fill="#FEF9C3"/>
+    </svg>
+
+    <!-- Esquina Superior Derecha -->
+    <svg class="corner-garland corner-garland-right" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pineDarkR" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E5631"/>
+          <stop offset="100%" stop-color="#0A2414"/>
+        </linearGradient>
+        <linearGradient id="goldStarR" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FEF9C3"/>
+          <stop offset="50%" stop-color="#FDE047"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+        <radialGradient id="warmGlowR" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="1"/>
+          <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M270,0 Q190,45 120,18 Q65,0 15,10" stroke="#0B2918" stroke-width="18" stroke-linecap="round"/>
+      <path d="M265,-5 Q205,35 135,14 Q80,-2 22,8" stroke="url(#pineDarkR)" stroke-width="12" stroke-linecap="round" stroke-dasharray="6 4"/>
+      <path d="M260,-10 Q222,58 246,125 Q260,165 250,200" stroke="#082012" stroke-width="16" stroke-linecap="round"/>
+      <path d="M258,-5 Q226,55 248,118 Q262,155 252,192" stroke="url(#pineDarkR)" stroke-width="10" stroke-linecap="round" stroke-dasharray="5 3"/>
+      <path d="M225,16 L236,36 M205,26 L212,46 M175,26 L178,46 M145,20 L142,38 M105,10 L100,28 M65,6 L58,22" stroke="#184D2C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M244,45 L224,42 M238,72 L220,74 M242,100 L225,105 M248,135 L232,142" stroke="#184D2C" stroke-width="3" stroke-linecap="round"/>
+      <line x1="195" y1="26" x2="195" y2="92" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.8"/>
+      <polygon points="195,88 199,97 209,98 201,104 203,114 195,109 187,114 189,104 181,98 191,97" fill="url(#goldStarR)" stroke="#78350F" stroke-width="0.8"/>
+      <line x1="122" y1="16" x2="122" y2="48" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.8"/>
+      <polygon points="122,44 125,51 133,52 127,57 128,65 122,61 116,65 117,57 111,52 119,51" fill="url(#goldStarR)" stroke="#78350F" stroke-width="0.7"/>
+      <line x1="235" y1="95" x2="235" y2="146" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.75"/>
+      <polygon points="235,142 238,149 246,150 240,155 241,162 235,158 229,162 230,155 224,150 232,149" fill="url(#goldStarR)" stroke="#78350F" stroke-width="0.7"/>
+      <circle cx="222" cy="22" r="10" fill="url(#warmGlowR)" class="garland-light l2"/>
+      <circle cx="222" cy="22" r="3.2" fill="#FEF9C3"/>
+      <circle cx="158" cy="22" r="11" fill="url(#warmGlowR)" class="garland-light l1"/>
+      <circle cx="158" cy="22" r="3.5" fill="#FEF08A"/>
+      <circle cx="78" cy="10" r="9" fill="url(#warmGlowR)" class="garland-light l3"/>
+      <circle cx="78" cy="10" r="3" fill="#FEF9C3"/>
+      <circle cx="242" cy="64" r="10" fill="url(#warmGlowR)" class="garland-light l3"/>
+      <circle cx="242" cy="64" r="3.2" fill="#FEF08A"/>
+      <circle cx="250" cy="126" r="9" fill="url(#warmGlowR)" class="garland-light l2"/>
+      <circle cx="250" cy="126" r="2.8" fill="#FEF9C3"/>
+    </svg>
+  </div>
+
+  <!-- Banner discreto de Modo Vista Previa (?preview=true) -->
+  <aside id="preview-banner" class="preview-banner hidden" aria-label="Aviso de Modo Vista Previa">
+    <div class="preview-banner-content">
+      <div class="preview-banner-text">
+        <span class="preview-icon" aria-hidden="true">✨</span>
+        <div>
+          <strong>Modo Vista Previa:</strong> Todas las casillas desbloqueadas.
+        </div>
+      </div>
+      <div class="preview-actions">
+        <button id="btn-reset-storage" class="btn-banner-action" type="button" title="Restaurar casillas al estado sin abrir">
+          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Reiniciar Progreso
+        </button>
+        <button id="btn-reset-vault-app" class="btn-banner-action btn-banner-gold" type="button" title="Volver a probar la pantalla de App y el Candado de Engranajes">
+          🔐 Reiniciar Candado y App
+        </button>
+        <a id="btn-exit-preview" href="index.html" class="btn-banner-secondary">
+          Salir
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PASO 1 DE BIENVENIDA: Pantalla de Instalación de App (PWA) -->
+  <section id="pwa-install-overlay" class="welcome-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="pwa-title">
+    <div class="welcome-card pwa-card">
+      <div class="welcome-ornament" aria-hidden="true">🎄✨📲</div>
+      <h2 class="welcome-title" id="pwa-title">Guarda Tu Calendario en Tu Celular</h2>
+      <p class="welcome-desc">
+        Instalar esta pequeña app antes de empezar guarda todo tu progreso, tus cartas favoritas y tu <strong>Banco de 50 Besos</strong> directamente en tu teléfono, además de funcionar incluso sin conexión.
+      </p>
+
+      <div id="ios-install-instructions" class="ios-instructions hidden">
+        <p class="ios-title">📱 Cómo instalar en iPhone / Safari:</p>
+        <ol class="ios-steps">
+          <li>Toca el ícono de <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra inferior.</li>
+          <li>Desliza y selecciona <strong>“Agregar a pantalla de inicio”</strong>.</li>
+          <li>Toca <strong>“Agregar”</strong> arriba a la derecha y ábrela desde tu inicio.</li>
+        </ol>
+      </div>
+
+      <div class="welcome-actions">
+        <button id="btn-pwa-install" class="btn-welcome-primary" type="button">
+          📲 Instalar App ahora
+        </button>
+        <button id="btn-pwa-continue" class="btn-welcome-link" type="button">
+          Continuar en la página web →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 2 DE BIENVENIDA: Bóveda / Candado de Engranajes (10 / 07 / 2026) -->
+  <section id="vault-overlay" class="welcome-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="vault-title">
+    <div class="welcome-card vault-card" id="vault-card">
+      <div class="vault-emblem" aria-hidden="true">🔐✨</div>
+      <span class="vault-eyebrow">Bóveda Secreta Navideña</span>
+      <h2 class="welcome-title" id="vault-title">Este calendario se desbloqueará al poner nuestra fecha</h2>
+      <p class="vault-hint">Gira los 3 engranajes dorados hasta formar el día, mes y año especiales.</p>
+
+      <!-- 3 Ruedas / Engranajes Giratorios Táctiles -->
+      <div class="vault-gears-row" role="group" aria-label="Selector de fecha secreta">
+        
+        <!-- Engranaje DÍA -->
+        <div class="gear-column">
+          <span class="gear-label">Día</span>
+          <button type="button" class="gear-arrow-btn" data-gear="day" data-dir="1" aria-label="Subir día">▲</button>
+          <div class="gear-wheel" id="gear-day" tabindex="0" data-gear="day" aria-label="Rueda de día">
+            <span class="gear-tooth-top" aria-hidden="true"></span>
+            <span class="gear-value" id="gear-day-val">01</span>
+            <span class="gear-tooth-bottom" aria-hidden="true"></span>
+          </div>
+          <button type="button" class="gear-arrow-btn" data-gear="day" data-dir="-1" aria-label="Bajar día">▼</button>
+        </div>
+
+        <span class="gear-separator" aria-hidden="true">/</span>
+
+        <!-- Engranaje MES -->
+        <div class="gear-column">
+          <span class="gear-label">Mes</span>
+          <button type="button" class="gear-arrow-btn" data-gear="month" data-dir="1" aria-label="Subir mes">▲</button>
+          <div class="gear-wheel" id="gear-month" tabindex="0" data-gear="month" aria-label="Rueda de mes">
+            <span class="gear-tooth-top" aria-hidden="true"></span>
+            <span class="gear-value" id="gear-month-val">01</span>
+            <span class="gear-tooth-bottom" aria-hidden="true"></span>
+          </div>
+          <button type="button" class="gear-arrow-btn" data-gear="month" data-dir="-1" aria-label="Bajar mes">▼</button>
+        </div>
+
+        <span class="gear-separator" aria-hidden="true">/</span>
+
+        <!-- Engranaje AÑO -->
+        <div class="gear-column">
+          <span class="gear-label">Año</span>
+          <button type="button" class="gear-arrow-btn" data-gear="year" data-dir="1" aria-label="Subir año">▲</button>
+          <div class="gear-wheel gear-wheel-wide" id="gear-year" tabindex="0" data-gear="year" aria-label="Rueda de año">
+            <span class="gear-tooth-top" aria-hidden="true"></span>
+            <span class="gear-value" id="gear-year-val">2025</span>
+            <span class="gear-tooth-bottom" aria-hidden="true"></span>
+          </div>
+          <button type="button" class="gear-arrow-btn" data-gear="year" data-dir="-1" aria-label="Bajar año">▼</button>
+        </div>
+
+      </div>
+
+      <p class="vault-feedback" id="vault-feedback" aria-live="polite"></p>
+
+      <button id="btn-vault-unlock" class="btn-welcome-primary btn-vault-unlock" type="button">
+        🔓 Desbloquear Calendario
+      </button>
+    </div>
+  </section>
+
+  <!-- Banner Festivo de Nuevo Día Desbloqueado -->
+  <div id="new-day-banner" class="new-day-banner hidden" role="status" aria-live="polite">
+    <span id="new-day-banner-text">🎁 ¡Nueva sorpresa desbloqueada hoy!</span>
+    <button id="btn-close-new-day-banner" class="new-day-close" type="button" aria-label="Cerrar aviso">&times;</button>
+  </div>
+
+  <!-- Contenedor General de la Aplicación (se difumina mientras la bóveda está cerrada) -->
+  <div class="app-wrapper" id="app-wrapper">
+
+    <!-- Encabezado con Temática Navideña -->
+    <header class="app-header">
+      <div class="garland-ornament" aria-hidden="true">
+        <span class="garland-leaf">🌿</span>
+        <span class="garland-star">✨</span>
+        <span class="garland-bow">🎀</span>
+        <span class="garland-star">⭐</span>
+        <span class="garland-leaf">🌿</span>
+      </div>
+
+      <div class="header-titles">
+        <div class="header-top-controls">
+          <span class="header-eyebrow">Edición Mágica • Diciembre 2026</span>
+          <button id="btn-enable-notifications" class="btn-notify-compact" type="button" title="Recibir aviso cuando se habilite un nuevo día">
+            🔔 Activar avisos
+          </button>
+        </div>
+        <h1 class="header-main-title">24 Días Contigo</h1>
+        <p class="header-subtitle">
+          Una cuenta regresiva táctil y llena de cariño. Pulsa cada día para aplastar la casilla y descubrir tu sorpresa navideña hasta Nochebuena.
+        </p>
+      </div>
+
+      <!-- Barra de Progreso Estilo Bastón de Caramelo (Candy Cane) -->
+      <section class="candy-progress-section" aria-label="Progreso del calendario de adviento">
+        <div class="candy-progress-header">
+          <div class="candy-title-group">
+            <span class="candy-icon" aria-hidden="true">🍬</span>
+            <span class="candy-progress-label" id="progress-text">0 / 24 Sorpresas</span>
+          </div>
+          <div class="candy-percentage-badge" id="progress-percentage" title="Porcentaje completado">0%</div>
+        </div>
+
+        <div class="candy-track" role="progressbar" id="progress-bar-container" aria-valuenow="0" aria-valuemin="0" aria-valuemax="24" aria-label="Progreso de días descubiertos">
+          <div class="candy-fill" id="progress-fill" style="width: 0%;"></div>
+        </div>
+        <p class="candy-caption">Toca un regalo disponible para aplastarlo en el tablero y guardar tu avance.</p>
+      </section>
+    </header>
+
+    <!-- Tablero Principal: Cuadrícula de Botones 3D -->
+    <main class="main-content" id="main-content">
+      <h2 class="sr-only">Tablero de 24 Días de Adviento</h2>
+
+      <div class="calendar-grid" id="calendar-grid" aria-live="polite">
+        <noscript>
+          <div class="noscript-message">
+            Por favor, activa JavaScript para disfrutar del Calendario de Adviento 3D.
+          </div>
+        </noscript>
+      </div>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="app-footer">
+      <div class="footer-divider" aria-hidden="true">
+        <span class="ornament">❄</span>
+        <span class="ornament gold">⭐</span>
+        <span class="ornament">❄</span>
+      </div>
+      <p class="footer-text">Creado con todo el amor para una Navidad inolvidable • 2026</p>
+      <div class="timezone-indicator" id="timezone-indicator">
+        <small>Zona horaria oficial: Ecuador (America/Guayaquil - GMT-5)</small>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Capa para explosión de partículas doradas en Días Especiales (6, 12, 18, 24) -->
+  <div id="explosion-layer" class="explosion-layer" aria-hidden="true"></div>
+
+  <!-- Botón flotante para silenciar/activar música navideña -->
+  <button id="btn-audio-toggle" class="btn-audio-float" type="button" aria-label="Silenciar o activar música navideña" title="Música navideña">
+    🔊
+  </button>
+
+  <!-- Modal Dinámico Estilo Pergamino / Carta Antigua -->
+  <div id="advent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="parchment-modal-card" id="modal-card">
+      <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="Cerrar carta navideña">
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <header class="modal-header">
+        <div class="modal-meta-row">
+          <span class="modal-badge-day" id="modal-badge-day">Día 1</span>
+          <span class="modal-category" id="modal-category">Carta</span>
+        </div>
+        <h3 class="modal-title" id="modal-title">Título del Día</h3>
+      </header>
+
+      <!-- Contenedor Dinámico para los 24 Módulos Interactivos -->
+      <div class="modal-body modal-dynamic-content" id="modal-dynamic-content"></div>
+
+      <footer class="modal-footer">
+        <span class="modal-status-text" id="modal-status-text">✓ Botón aplastado y guardado en tu tablero</span>
+        <button id="modal-accept-btn" class="btn-parchment-action" type="button">
+          Cerrar y Volver al Tablero
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notificación Sutil -->
+  <aside id="toast" class="toast hidden" role="status" aria-live="polite">
+    <div class="toast-content">
+      <span class="toast-icon" id="toast-icon" aria-hidden="true">❄️</span>
+      <span class="toast-message" id="toast-message">Mensaje</span>
+    </div>
+  </aside>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
