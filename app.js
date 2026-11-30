@@ -250,6 +250,9 @@
     pauseForMedia() {
       this.pausedByMedia = true;
       this.stopBgMusic();
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
     },
 
     resumeAfterMedia() {
@@ -844,12 +847,17 @@
         container.innerHTML = `
           <div class="video-embed-16x9">
             <iframe
-              src="https://www.youtube.com/embed/${c.youtubeId}?rel=0"
+              src="https://www.youtube-nocookie.com/embed/${c.youtubeId}?rel=0&playsinline=1&modestbranding=1"
               title="${c.songTitle}"
+              referrerpolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowfullscreen>
             </iframe>
           </div>
+          <a href="https://youtu.be/${c.youtubeId}" target="_blank" rel="noopener noreferrer"
+             style="display:block;text-align:center;font-size:0.8rem;color:#8B2635;font-weight:700;margin:6px 0 10px;text-decoration:underline;">
+            ▶ Si el video carga lento, ábrelo directo en YouTube aquí
+          </a>
           <div class="song-quote-box">“${c.quote}”</div>
           <p class="letter-body">${c.body}</p>
         `;
@@ -1228,15 +1236,20 @@
       case 'video': {
         AudioEngine.pauseForMedia();
         container.innerHTML = `
-          <div style="width:100%;max-width:320px;margin:0 auto 12px;aspect-ratio:9 / 16;border-radius:12px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,0.25);background:#000;">
+          <div style="width:100%;max-width:320px;margin:0 auto 8px;aspect-ratio:9 / 16;border-radius:12px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,0.25);background:#000;">
             <iframe
               style="width:100%;height:100%;border:0;"
-              src="https://www.youtube.com/embed/${c.youtubeId}?rel=0"
+              src="https://www.youtube-nocookie.com/embed/${c.youtubeId}?rel=0&playsinline=1&modestbranding=1"
               title="Video Especial Día 19"
+              referrerpolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowfullscreen>
             </iframe>
           </div>
+          <a href="https://youtube.com/shorts/${c.youtubeId}" target="_blank" rel="noopener noreferrer"
+             style="display:block;text-align:center;font-size:0.8rem;color:#8B2635;font-weight:700;margin:4px 0 10px;text-decoration:underline;">
+            ▶ Si el video carga lento, ábrelo directo en YouTube aquí
+          </a>
           <p style="text-align:center;font-size:0.9rem;font-style:italic;">${c.dedication}</p>
         `;
         break;
@@ -1732,6 +1745,8 @@
       ? '✓ Botón aplastado previamente (puedes reabrirlo las veces que quieras)'
       : '✨ ¡Botón aplastado en el tablero y guardado!';
 
+      
+    document.body.classList.toggle('modal-media-open', dayData.type === 'song' || dayData.type === 'video');
     renderModalModule(dayData);
 
     dom.modal.classList.remove('hidden');
@@ -1756,6 +1771,7 @@
     dom.modal.classList.add('hidden');
     dom.modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    document.body.classList.remove('modal-media-open');
 
     if (lastActiveElement && typeof lastActiveElement.focus === 'function') {
       lastActiveElement.focus();
