@@ -465,18 +465,23 @@
 
   function runWelcomeFlow() {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const pwaDismissed = store.get(STORAGE_KEYS.PWA_DISMISSED) === 'true';
     const notifStepDone = store.get(STORAGE_KEYS.NOTIF_STEP_DONE) === 'true' ||
       ('Notification' in window && Notification.permission === 'granted');
     const isUnlocked = store.get(STORAGE_KEYS.CALENDAR_UNLOCKED) === 'true';
+
+    // Si entra desde la app instalada, dejamos guardado que ya completó la instalación
+    if (isStandalone) {
+      store.set(STORAGE_KEYS.PWA_DISMISSED, 'true');
+    }
+    const alreadyInstalled = store.get(STORAGE_KEYS.PWA_DISMISSED) === 'true' || isUnlocked;
 
     if (dom.pwaOverlay) dom.pwaOverlay.classList.add('hidden');
     if (dom.notifOverlay) dom.notifOverlay.classList.add('hidden');
     if (dom.vaultOverlay) dom.vaultOverlay.classList.add('hidden');
     if (dom.appWrapper) dom.appWrapper.classList.remove('is-blurred');
 
-    // Paso 1: Instalar App
-    if (!isStandalone && !pwaDismissed && dom.pwaOverlay) {
+    // Paso 1: Instalar App (bloquea el navegador solo hasta que abra la app instalada por primera vez)
+    if (!isStandalone && !alreadyInstalled && !isPreviewMode && dom.pwaOverlay) {
       dom.pwaOverlay.classList.remove('hidden');
       if (dom.appWrapper) dom.appWrapper.classList.add('is-blurred');
       return;
@@ -1967,30 +1972,36 @@
       deferredInstallPrompt = e;
     });
 
+    const pwaStatusEl = document.getElementById('pwa-install-status');
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (dom.btnPwaInstall) dom.btnPwaInstall.classList.add('hidden');
+      if (pwaStatusEl) {
+        pwaStatusEl.innerHTML = '✅ <strong>¡App instalada!</strong> Ya puedes cerrar el navegador y abrir el ícono <strong>«24 Días Contigo»</strong> en tu pantalla de inicio.';
+      }
+    });
+
     if (dom.btnPwaInstall) {
       dom.btnPwaInstall.addEventListener('click', async () => {
         AudioEngine.initFirstInteraction();
         AudioEngine.playPop();
+
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
           const result = await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          if (result.outcome === 'accepted') {
-            store.set(STORAGE_KEYS.PWA_DISMISSED, 'true');
-            runWelcomeFlow();
-          }
-        } else {
-          showToast('Toca los 3 puntos (⋮) arriba en Chrome y elige "Instalar aplicación".', '📲');
-        }
-      });
-    }
 
-    if (dom.btnPwaContinue) {
-      dom.btnPwaContinue.addEventListener('click', () => {
-        AudioEngine.initFirstInteraction();
-        AudioEngine.playPop();
-        store.set(STORAGE_KEYS.PWA_DISMISSED, 'true');
-        runWelcomeFlow();
+          if (result.outcome === 'accepted') {
+            dom.btnPwaInstall.disabled = true;
+            dom.btnPwaInstall.textContent = '⏳ Instalando aplicación...';
+            if (pwaStatusEl) {
+              pwaStatusEl.innerHTML = 'Espera unos segundos a que termine de instalarse, cierra esta página y abre la app <strong>«24 Días Contigo»</strong> desde tu pantalla de inicio.';
+            }
+          }
+        } else if (pwaStatusEl) {
+          pwaStatusEl.innerHTML = 'Si abriste este enlace desde WhatsApp, toca los 3 puntos (<strong>⋮</strong>) arriba y elige <strong>"Abrir en Chrome"</strong>, luego toca <strong>"Instalar aplicación"</strong>.';
+        }
       });
     }
 
