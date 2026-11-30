@@ -2913,6 +2913,13 @@ body.modal-media-open .modal-backdrop {
   background: rgba(10, 15, 28, 0.92) !important;
 }
 
+body.modal-media-open .parchment-modal-card {
+  opacity: 1 !important;
+  visibility: visible !important;
+  animation: none !important;
+  transform: none !important;
+}
+
 body.modal-media-open .snow-layer *,
 body.modal-media-open .garland-corners * {
   animation-play-state: paused !important;
