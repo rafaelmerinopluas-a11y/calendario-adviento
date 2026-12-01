@@ -2924,3 +2924,26 @@ body.modal-media-open .snow-layer *,
 body.modal-media-open .garland-corners * {
   animation-play-state: paused !important;
 }
+
+/* Asegurar que las casillas 3D siempre estén por encima de cualquier adorno */
+.calendar-grid,
+.calendar-card {
+  position: relative;
+  z-index: 2;
+}
+
+/* En celulares, ocultar adornos laterales para que no se superpongan a los días */
+@media (max-width: 768px) {
+  body.decor-level-2::before,
+  body.decor-level-2::after,
+  body.decor-level-3::before,
+  body.decor-level-3::after,
+  .app-wrapper.decor-level-2::before,
+  .app-wrapper.decor-level-2::after,
+  .app-wrapper.decor-level-3::before,
+  .app-wrapper.decor-level-3::after,
+  .main-content::before,
+  .main-content::after {
+    display: none !important;
+  }
+}
