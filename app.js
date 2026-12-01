@@ -170,10 +170,14 @@
 
     initFirstInteraction() {
       if (this.started) return;
-      this.started = true;
       this.ensureContext();
       this.updateToggleUI();
 
+      // No iniciar música de fondo mientras siga en la pantalla de instalación
+      const isInstallScreenOpen = dom.pwaOverlay && !dom.pwaOverlay.classList.contains('hidden');
+      if (isInstallScreenOpen) return;
+
+      this.started = true;
       if (!this.muted) {
         this.startBgMusic();
       }
@@ -2190,9 +2194,21 @@
     }
 
     setInterval(checkNewDayUnlocked, 30000);
+
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) checkNewDayUnlocked();
+      if (document.hidden) {
+        // Pausa la música al salir a la pantalla de inicio, cambiar de app o bloquear el celular
+        AudioEngine.stopBgMusic();
+      } else {
+        checkNewDayUnlocked();
+        const isInstallScreenOpen = dom.pwaOverlay && !dom.pwaOverlay.classList.contains('hidden');
+        if (AudioEngine.started && !AudioEngine.muted && !AudioEngine.pausedByMedia && !isInstallScreenOpen) {
+          AudioEngine.startBgMusic();
+        }
+      }
     });
+
+    window.addEventListener('pagehide', () => AudioEngine.stopBgMusic());
 
 
     // Atajo secreto: 5 toques rápidos en "24 Días Contigo" para probar notificaciones
